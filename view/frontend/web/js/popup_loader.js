@@ -5,7 +5,6 @@
     const popupDataset = popupConfigurationElement && popupConfigurationElement.dataset ? popupConfigurationElement.dataset : {};
     const popupType = popupDataset.popupType || "promo-code-first-purchase";
     const popupTypeKey = popupDataset.popupTypeKey || "promoCodeFirstPurchase";
-    const popupCookieName = `kpopup_${popupTypeKey.toLowerCase()}`;
     const popupCssUrl = popupDataset.popupCssUrl;
     const popupJsUrl = popupDataset.popupJsUrl;
 
@@ -44,10 +43,6 @@
     function getPopupLocale() {
         const locale = popupDataset.locale;
         return locale ? locale.split("_")[0] : defaultLocale;
-    }
-
-    function isPopupDefinitelyClosed() {
-        return document.cookie.includes(`${popupCookieName}=close`);
     }
 
     function injectPopupAssets(config) {
@@ -111,8 +106,14 @@
             return;
         }
 
-        if (isPopupDefinitelyClosed()) {
-            return;
+        // The UI bundle is lazy-loaded. Count this document even if the API
+        // returns no campaign, using cms-popup's shared page-state protocol.
+        const pageStateKey = Symbol.for("kiliba.popup.pageview");
+        if (!window[pageStateKey] || window[pageStateKey].document !== document) {
+            const previous = Number(window.sessionStorage.getItem("kpopup_pageview_index"));
+            const index = (Number.isSafeInteger(previous) && previous >= 0 ? previous : 0) + 1;
+            window.sessionStorage.setItem("kpopup_pageview_index", String(index));
+            window[pageStateKey] = { document, index, automaticConsumed: false };
         }
 
         try {
