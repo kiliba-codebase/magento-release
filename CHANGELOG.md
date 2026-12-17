@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.8.33]
+
+- Add an optional Axeptio setting for product visit tracking. The default keeps existing tracking behaviour.
+- Apply the configured service's consent to the Kiliba recognition cookie and new product visits.
+
 ## [2.8.29] - 29/10/2026
 
 - Support custom HTML confirmation screens created in Kiliba Popup Studio through `@kiliba-codebase/cms-popup` `1.0.67`.

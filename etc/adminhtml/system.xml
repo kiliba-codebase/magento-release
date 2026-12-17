@@ -45,6 +45,23 @@
                     <comment>Defaults to pixel_tracking_policy_version.</comment>
                 </field>
             </group>
+            <group id="visit_tracking" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0">
+                <label>Visit tracking</label>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Product visit tracking</label>
+                    <comment>Active without filtering keeps the existing behaviour. Axeptio uses the choice for the configured service.</comment>
+                    <source_model>Kiliba\Connector\Model\Config\Source\VisitTrackingMode</source_model>
+                </field>
+                <field id="axeptio_vendor" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Kiliba service identifier in Axeptio</label>
+                    <comment>Enter the technical identifier of the service published in Axeptio. Tracking stays off in Axeptio mode until the visitor accepts that service.</comment>
+                    <backend_model>Kiliba\Connector\Model\Config\Backend\AxeptioVendor</backend_model>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="mode">axeptio</field>
+                    </depends>
+                </field>
+            </group>
         </section>
     </system>
 </config>

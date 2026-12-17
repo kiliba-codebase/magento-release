@@ -18,6 +18,19 @@
 7. Update static files: `php bin/magento setup:static-content:deploy`
 8. Clean cache: `php bin/magento cache:flush`
 
+## Suivi des visites avec Axeptio
+
+Dans **Stores > Configuration > Kiliba > Configure Connector**, ouvrir **Suivi des visites**. Si votre installation Magento gère plusieurs sites web, sélectionnez le site à configurer.
+
+1. Publier le service Kiliba dans le bandeau Axeptio et relever son identifiant technique.
+2. Choisir **Axeptio** dans **Suivi des visites produits**, puis renseigner l’identifiant du service.
+3. Enregistrer et rafraîchir le cache de configuration et le cache pleine page de Magento.
+4. Tester une fiche produit en préproduction avec un client de test. Vérifier l’absence de suivi avant la réponse au bandeau, sa reprise après acceptation du service et son arrêt après retrait du choix. Vérifier aussi le parcours de commande invité.
+
+Le réglage par défaut **Actif sans filtre** conserve le comportement existant. **Désactivé** arrête le suivi des visites. En mode **Axeptio**, le module attend la décision du service configuré avant d’utiliser le cookie de reconnaissance `ki_cus` et d’enregistrer des visites. Lorsqu’Axeptio signale un refus ou un retrait, le module efface le cookie de reconnaissance et arrête la collecte des nouvelles visites.
+
+La reprise des produits récemment consultés au moment de la connexion est réservée au mode **Actif sans filtre**. L’historique Magento ne contient pas le choix de consentement associé à chaque visite.
+
 ## Points de contrôle Kiliba
 
 Les échanges attendus par Kiliba sont couverts par les appels suivants :

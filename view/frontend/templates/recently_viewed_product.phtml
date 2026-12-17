@@ -1,3 +1,9 @@
+<?php
+/** @var \Kiliba\Connector\Block\VisitConsent $block */
+if (!$block->allowsVisitReplay()) {
+    return;
+}
+?>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         var recentlyViewedProducts = localStorage.getItem("recently_viewed_product");

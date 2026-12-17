@@ -11,6 +11,9 @@
             <connector>
                 <debug_mode>0</debug_mode>
             </connector>
+            <visit_tracking>
+                <mode>legacy</mode>
+            </visit_tracking>
         </kiliba>
     </default>
 </config>

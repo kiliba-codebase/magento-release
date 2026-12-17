@@ -5,6 +5,7 @@
 
 namespace Kiliba\Connector\Block;
 
+use Kiliba\Connector\Model\VisitTracking;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\Registry;
 use Magento\Customer\Model\Session;
@@ -29,16 +30,24 @@ class VisitRecorder extends \Magento\Framework\View\Element\Template
      * @var Session
      */
     protected $_customerSession;
+    private $visitTracking;
 
     public function __construct(
         Template\Context $context,
         Registry $registry,
         Session $customerSession,
+        VisitTracking $visitTracking,
         array $data = []
     ) {
         parent::__construct($context, $data);
         $this->_registry = $registry;
         $this->_customerSession = $customerSession;
+        $this->visitTracking = $visitTracking;
+    }
+
+    public function getTrackingMode()
+    {
+        return $this->visitTracking->getMode();
     }
 
     /**

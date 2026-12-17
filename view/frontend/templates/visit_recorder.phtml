@@ -3,8 +3,20 @@
  * Copyright © Kiliba. All rights reserved.
  */
 /** @var \Kiliba\Connector\Block\VisitRecorder $block */
+$mode = $block->getTrackingMode();
+if ($mode === \Kiliba\Connector\Model\VisitTracking::DISABLED) {
+    return;
+}
 $productId = $block->getProductId();
 $categoryId = $block->getCategoryId();
+if ($mode === \Kiliba\Connector\Model\VisitTracking::AXEPTIO) {
+    ?>
+    <span hidden data-kiliba-consent-visit
+          data-product-id="<?= (int) $productId ?>"
+          data-category-id="<?= (int) $categoryId ?>"></span>
+    <?php
+    return;
+}
 $storeId = $block->getStoreId();
 $customerIsLoggedIn = $block->getCustomerIsLoggedIn();
 ?>

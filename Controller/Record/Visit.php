@@ -6,12 +6,12 @@
 namespace Kiliba\Connector\Controller\Record;
 
 use Magento\Framework\App\Action\Context;
-use Magento\Framework\App\ResponseInterface;
 use Magento\Framework\Data\Form\FormKey\Validator as FormKeyValidator;
 use Magento\Framework\Serialize\SerializerInterface;
 use Magento\Customer\Model\Session;
 use Kiliba\Connector\Model\Import\Visit as ImportVisit;
 use Kiliba\Connector\Helper\CookieHelper;
+use Kiliba\Connector\Model\VisitTracking;
 
 class Visit extends \Magento\Framework\App\Action\Action
 {
@@ -40,6 +40,7 @@ class Visit extends \Magento\Framework\App\Action\Action
      * @var CookieHelper
      */
     protected $_cookieHelper;
+    private $visitTracking;
 
     public function __construct(
         Context $context,
@@ -47,7 +48,8 @@ class Visit extends \Magento\Framework\App\Action\Action
         ImportVisit $visitImportModel,
         SerializerInterface $serializer,
         Session $customer,
-        CookieHelper $cookieHelper
+        CookieHelper $cookieHelper,
+        VisitTracking $visitTracking
     ) {
         parent::__construct($context);
         $this->_formKeyValidator = $formKeyValidator;
@@ -55,11 +57,13 @@ class Visit extends \Magento\Framework\App\Action\Action
         $this->_serializer = $serializer;
         $this->_customer = $customer;
         $this->_cookieHelper = $cookieHelper;
+        $this->visitTracking = $visitTracking;
     }
 
     public function execute()
     {
-        if (!$this->_formKeyValidator->validate($this->getRequest()) && $this->getRequest()->isPost()) {
+        if (!$this->getRequest()->isPost()
+            || !$this->_formKeyValidator->validate($this->getRequest())) {
             return;
         }
 
@@ -76,6 +80,6 @@ class Visit extends \Magento\Framework\App\Action\Action
         ];
 
         $jsonData = $this->_serializer->serialize($data);
-        $this->_visitImportModel->recordVisit($jsonData, $this->_request->getParam("storeId"));
+        $this->_visitImportModel->recordVisit($jsonData, $this->visitTracking->getStoreId());
     }
 }

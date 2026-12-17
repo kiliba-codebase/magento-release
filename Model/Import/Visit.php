@@ -13,6 +13,7 @@ use Kiliba\Connector\Helper\FormatterHelper;
 use Kiliba\Connector\Helper\KilibaCaller;
 use Kiliba\Connector\Helper\KilibaLogger;
 use Kiliba\Connector\Helper\CookieHelper;
+use Kiliba\Connector\Model\VisitTracking;
 use Magento\Customer\Model\ResourceModel\CustomerRepository;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\App\ResourceConnection;
@@ -41,6 +42,7 @@ class Visit extends AbstractModel
      * @var CustomerRepository
      */
     protected $_customerRepository;
+    private $visitTracking;
 
     protected $_coreTable = "kiliba_connector_visit";
 
@@ -55,7 +57,8 @@ class Visit extends AbstractModel
         VisitInterfaceFactory $dataVisitFactory,
         VisitRepositoryInterface $visitRepository,
         CookieHelper $cookieHelper,
-        CustomerRepository $customerRepository
+        CustomerRepository $customerRepository,
+        VisitTracking $visitTracking
     ) {
         parent::__construct(
             $configHelper,
@@ -70,6 +73,7 @@ class Visit extends AbstractModel
         $this->_visitRepository = $visitRepository;
         $this->_cookieHelper = $cookieHelper;
         $this->_customerRepository = $customerRepository;
+        $this->visitTracking = $visitTracking;
     }
 
 
@@ -110,6 +114,10 @@ class Visit extends AbstractModel
      */
     public function recordVisit($content, $storeId)
     {
+        if (!$this->visitTracking->allowsTracking($storeId)) {
+            return;
+        }
+
         // check if store is link to kiliba
         $store = $this->_configHelper->getStoreById($storeId);
         if (empty($store)) return;
@@ -121,7 +129,7 @@ class Visit extends AbstractModel
             $visit = $this->_dataVisitFactory
                 ->create()
                 ->setContent($content)
-                ->setCustomerKey($this->_cookieHelper->getKilibaCustomerKeyCookie())
+                ->setCustomerKey($this->_cookieHelper->getKilibaCustomerKeyCookie($storeId))
                 ->setStoreId($storeId);
             try {
                 $this->_visitRepository->save($visit);
@@ -174,6 +182,10 @@ class Visit extends AbstractModel
      */
     public function addPreviousVisits($cookieContent, $customerId, $storeId)
     {
+        if (!$this->visitTracking->allowsVisitReplay($storeId) || !$customerId) {
+            return;
+        }
+
         try {
             // check if store is link to kiliba
             $store = $this->_configHelper->getStoreById($storeId);

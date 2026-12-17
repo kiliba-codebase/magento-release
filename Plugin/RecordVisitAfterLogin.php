@@ -5,7 +5,7 @@
 
 namespace Kiliba\Connector\Plugin;
 
-use Magento\Framework\Stdlib\CookieManagerInterface;
+use Kiliba\Connector\Helper\CookieHelper;
 use Kiliba\Connector\Model\Import\Visit as ImportVisit;
 use Magento\Store\Model\StoreManagerInterface;
 use Magento\Customer\Model\Session;
@@ -13,9 +13,9 @@ use Magento\Customer\Model\Session;
 class RecordVisitAfterLogin
 {
     /**
-     * @var CookieManagerInterface
+     * @var CookieHelper
      */
-    protected $_cookieManager;
+    protected $_cookieHelper;
 
     /**
      * @var ImportVisit
@@ -33,19 +33,19 @@ class RecordVisitAfterLogin
     protected $_customerSession;
 
     public function __construct(
-        CookieManagerInterface $cookieManager,
+        CookieHelper $cookieHelper,
         ImportVisit $visitImportModel,
         StoreManagerInterface $storeManager,
         Session $customerSession
     ) {
-        $this->_cookieManager = $cookieManager;
+        $this->_cookieHelper = $cookieHelper;
         $this->_visitImportModel = $visitImportModel;
         $this->_storeManager = $storeManager;
         $this->_customerSession = $customerSession;
     }
 
     /**
-     * Change redirect after login to home instead of dashboard.
+     * Associate legacy visits with the customer after a successful login.
      *
      * @param \Magento\Customer\Controller\Account\LoginPost $subject
      * @param \Magento\Framework\Controller\Result\Redirect $result
@@ -55,12 +55,15 @@ class RecordVisitAfterLogin
         \Magento\Customer\Controller\Account\LoginPost $subject,
         \Magento\Framework\Controller\Result\Redirect $result
     ) {
-        $recentlyViewProduct = $this->_cookieManager->getCookie("kiliba_recent");
+        if (!$this->_customerSession->isLoggedIn()) {
+            return $result;
+        }
 
-        if (!empty($recentlyViewProduct) && $recentlyViewProduct != "{}") {
-            $storeId = $this->_storeManager->getStore()->getId();
+        $storeId = $this->_storeManager->getStore()->getId();
+        $recentlyViewedProducts = $this->_cookieHelper->getRecentVisitsCookie($storeId);
+        if (!empty($recentlyViewedProducts) && $recentlyViewedProducts !== "{}") {
             $customerId = $this->_customerSession->getCustomerId();
-            $this->_visitImportModel->addPreviousVisits($recentlyViewProduct, $customerId, $storeId);
+            $this->_visitImportModel->addPreviousVisits($recentlyViewedProducts, $customerId, $storeId);
         }
 
         return $result;
