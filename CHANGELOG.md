@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.8.34]
+
+- Accept the module credential in the X-Kiliba-Token request header for Magento 2 API integrations.
+
 ## [2.8.33]
 
 - Add an optional Axeptio setting for product visit tracking. The default keeps existing tracking behaviour.

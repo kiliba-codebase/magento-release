@@ -92,7 +92,10 @@ class AbstractApiAction
         ini_set('memory_limit', '2G'); // see if add
 
         $accountId = $this->_request->getParam("accountId");
-        $token = $this->_request->getParam("token");
+        $token = $this->_request->getHeader('X-Kiliba-Token');
+        if ($token === false || $token === null) {
+            $token = $this->_request->getParam("token");
+        }
 
         $websiteCheck = $this->_checkWebsite($accountId);
         if(!$websiteCheck["success"]) {
